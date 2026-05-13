@@ -1,0 +1,102 @@
+package models;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Random;
+
+public class QuestionBank {
+    private List<Question> questions;
+    private Random random;
+
+    public QuestionBank() {
+        this.questions = new ArrayList<>();
+        this.random = new Random();
+        loadDefaultQuestions();
+    }
+
+    private void loadDefaultQuestions() {
+        questions.add(new MultipleChoiceQuestion(
+            "Qual é a capital do Brasil?", 1,
+            Arrays.asList("São Paulo", "Rio de Janeiro", "Brasília", "Belo Horizonte"),
+            "Brasília", "Geografia"
+        ));
+        questions.add(new MultipleChoiceQuestion(
+            "Qual planeta é conhecido como o Planeta Vermelho?", 1,
+            Arrays.asList("Vênus", "Marte", "Júpiter", "Saturno"),
+            "Marte", "Astronomia"
+        ));
+        questions.add(new MultipleChoiceQuestion(
+            "Quem pintou a Mona Lisa?", 1,
+            Arrays.asList("Vincent van Gogh", "Pablo Picasso", "Leonardo da Vinci", "Michelangelo"),
+            "Leonardo da Vinci", "Arte"
+        ));
+        questions.add(new MultipleChoiceQuestion(
+            "Qual é o maior oceano do mundo?", 2,
+            Arrays.asList("Atlântico", "Índico", "Pacífico", "Ártico"),
+            "Pacífico", "Geografia"
+        ));
+        questions.add(new MultipleChoiceQuestion(
+            "Em que ano começou a Segunda Guerra Mundial?", 2,
+            Arrays.asList("1935", "1939", "1941", "1945"),
+            "1939", "História"
+        ));
+        questions.add(new MultipleChoiceQuestion(
+            "Qual elemento químico tem o símbolo 'O'?", 1,
+            Arrays.asList("Ouro", "Oxigênio", "Ósmio", "Oganessônio"),
+            "Oxigênio", "Química"
+        ));
+        questions.add(new MultipleChoiceQuestion(
+            "Quem escreveu 'Romeu e Julieta'?", 1,
+            Arrays.asList("Charles Dickens", "William Shakespeare", "Jane Austen", "Mark Twain"),
+            "William Shakespeare", "Literatura"
+        ));
+        questions.add(new MultipleChoiceQuestion(
+            "Qual é o menor país do mundo?", 2,
+            Arrays.asList("Mônaco", "San Marino", "Vaticano", "Liechtenstein"),
+            "Vaticano", "Geografia"
+        ));
+        questions.add(new TrueFalseQuestion(
+            "A Terra é plana.", 1, false, "Ciência"
+        ));
+        questions.add(new TrueFalseQuestion(
+            "O Brasil faz fronteira com todos os países da América do Sul.", 2, true, "Geografia"
+        ));
+        questions.add(new TrueFalseQuestion(
+            "A água ferve a 100°C ao nível do mar.", 1, true, "Física"
+        ));
+        questions.add(new TrueFalseQuestion(
+            "Python é uma linguagem de programação compilada.", 2, false, "Informática"
+        ));
+        questions.add(new TrueFalseQuestion(
+            "O sol é uma estrela.", 1, true, "Astronomia"
+        ));
+        questions.add(new TrueFalseQuestion(
+            "A velocidade da luz é maior que a velocidade do som.", 1, true, "Física"
+        ));
+        questions.add(new TrueFalseQuestion(
+            "Existem 8 planetas no sistema solar.", 2, true, "Astronomia"
+        ));
+    }
+
+    public Question getRandomQuestion() {
+        return questions.get(random.nextInt(questions.size()));
+    }
+
+    public Question getQuestionByDifficulty(int difficulty) {
+        List<Question> filtered = new ArrayList<>();
+        for (Question q : questions) {
+            if (q.getDifficulty() == difficulty) {
+                filtered.add(q);
+            }
+        }
+        if (filtered.isEmpty()) {
+            return getRandomQuestion();
+        }
+        return filtered.get(random.nextInt(filtered.size()));
+    }
+
+    public int getQuestionCount() {
+        return questions.size();
+    }
+}
