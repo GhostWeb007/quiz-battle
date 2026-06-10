@@ -26,28 +26,18 @@ public abstract class Hero {
         return danoBase;
     }
 
-    public int getChanceCritico() {
-        return chanceCritico;
-    }
-
-    public void setChanceCritico(int chanceCritico) {
-        this.chanceCritico = chanceCritico;
-    }
-
-    public int getMultiplicadorCritico() {
-        return multiplicadorCritico;
-    }
-
-    public void setMultiplicadorCritico(int multiplicadorCritico) {
-        this.multiplicadorCritico = multiplicadorCritico;
-    }
+    public int getChanceCritico() { return chanceCritico; }
+    public void setChanceCritico(int chanceCritico) { this.chanceCritico = chanceCritico; }
+    public int getMultiplicadorCritico() { return multiplicadorCritico; }
+    public void setMultiplicadorCritico(int multiplicadorCritico) { this.multiplicadorCritico = multiplicadorCritico; }
 
     public abstract String getSpecialAbilityName();
     public abstract String getSpecialAbilityDescription();
 
-    public boolean isAlive() {
-        return currentHp > 0;
-    }
+
+    public abstract SpecialAbility getSpecialAbility();
+
+    public boolean isAlive() { return currentHp > 0; }
 
     public void takeDamage(int damage) {
         currentHp = Math.max(0, currentHp - damage);
@@ -64,15 +54,7 @@ public abstract class Hero {
         return String.format("%s: [%s] %d/%d HP", name, bar, currentHp, maxHp);
     }
 
-    public String getName() {
-        return name;
-    }
-
-    public int getCurrentHp() {
-        return currentHp;
-    }
-
-    public int getMaxHp() {
-        return maxHp;
-    }
+    public String getName() { return name; }
+    public int getCurrentHp() { return currentHp; }
+    public int getMaxHp() { return maxHp; }
 }

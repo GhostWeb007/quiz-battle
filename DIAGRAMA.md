@@ -1,100 +1,113 @@
-# Diagrama de Classes e Justificativas de Design
+# Diagrama de Classes — Quiz Battle
 
-## Diagrama de Classes
+## Visão Geral
 
 ```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                                MAIN                                         │
-│  - main()                                                                   │
-│  - selectCharacter(): Hero                                                  │
-│  - selectEnemy(): Hero                                                      │
-└─────────────────────────────────┬───────────────────────────────────────────┘
-                                  │
-                                  ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                              BATTLE                                         │
-│  - player: Hero                                                             │
-│  - enemy: Hero                                                              │
-│  - questionBank: QuestionBank                                               │
-│  - roundNumber: int                                                         │
-│  - playerScore: int                                                         │
-│  - start()                                                                  │
-│  - playRound(): boolean                                                     │
-│  - isGameOver(): boolean                                                    │
-│  - getWinner(): Hero                                                        │
-└─────────────────────────────────┬───────────────────────────────────────────┘
-                                  │
-                    ┌─────────────┴─────────────┐
-                    │                           │
-                    ▼                           ▼
-┌───────────────────────────────┐   ┌───────────────────────────────────────┐
-│            HERO               │   │           QUESTIONBANK                 │
-│  (abstract)                  │   │  - questions: List<Question>           │
-│  - name: String              │   │  - getRandomQuestion(): Question       │
-│  - maxHp: int                │   │  - getQuestionByDifficulty(): Question │
-│  - currentHp: int            │   └───────────────────────────────────────┘
-│  + isAlive(): boolean        │
-│  + takeDamage(int)           │               ▲
-│  + heal(int)                 │               │
-│  + getHpDisplay(): String    │   ┌───────────┴───────────┐
-│  # getSpecialAbilityName()   │   │                       │
-│  # getSpecialAbilityDesc()   │   ▼                       ▼
-└───────────┬─────────────────┘   ┌─────────────────┐   ┌─────────────────┐
-            │                      │ MULTIPLECHOICE  │   │   TRUEFALSE     │
-    ┌───────┴───────┐              │     QUESTION    │   │    QUESTION     │
-    │               │              │ - options       │   │ - statement     │
-    ▼               ▼              │ - correctOption │   │ - isTrue        │
-┌─────────┐ ┌─────────┐            └─────────────────┘   └─────────────────┘
-│ WARRIOR │ │  MAGE   │                     │                       │
-├─────────┤ ├─────────┤                     └───────────┬───────────────┘
-│ - base  │ │ - base  │                                 │
-│ damage=15│ │ damage=20│                                 ▼
-└─────────┘ └─────────┘                      ┌─────────────────┐
-        │                                   │    QUESTION     │
-        ▼                                   │   (abstract)    │
-┌─────────┐                                 │ - text          │
-│  ROGUE  │                                 │ - difficulty    │
-├─────────┤                                 │ - category      │
-│ - base  │                                 │ + isCorrect()   │
-│ damage=18│                                 │ + getOptions()  │
-└─────────┘                                 │ + getCorrect()  │
-                                             └─────────────────┘
+              ┌─────────────────────────────────┐
+              │          <<interface>>           │
+              │         SpecialAbility           │
+              │─────────────────────────────────│
+              │ + getName(): String              │
+              │ + getDescription(): String       │
+              │ + activate(Hero, Hero, Battle)   │
+              │ + isAvailable(): boolean         │
+              └───────────────┬─────────────────┘
+            ┌─────────────────┼──────────────────────┐
+            ▼                 ▼                       ▼                    ▼
+  ┌──────────────┐  ┌──────────────────┐  ┌────────────────┐  ┌────────────────────────┐
+  │ ShieldAbility│  │DoubleDamageAbility│  │  HealAbility   │  │RemoveWrongOptionAbility│
+  └──────────────┘  └──────────────────┘  └────────────────┘  └────────────────────────┘
+        ▲                   ▲                     ▲                      ▲
+        │                   │                     │                      │
+  ┌─────┴──────┐    ┌───────┴──────┐    ┌─────────┴─────┐     ┌─────────┴──────┐
+  │  Warrior   │    │    Mage      │    │    Rogue       │     │    Paladin     │
+  │ (100 HP)   │    │  (80 HP)     │    │  (90 HP)       │     │  (120 HP)      │
+  └────────────┘    └──────────────┘    └───────────────┘     └────────────────┘
+        │                   │                     │                      │
+        └───────────────────┴─────────────────────┴──────────────────────┘
+                                        ▲
+                               ┌────────┴────────┐
+                               │   Hero (abstract)│
+                               │─────────────────│
+                               │ - name           │
+                               │ - currentHp      │
+                               │ - maxHp          │
+                               │─────────────────│
+                               │ + takeDamage()   │
+                               │ + heal()         │
+                               │ + calcularDano() │
+                               │ + getSpecialAbility(): SpecialAbility │
+                               └─────────────────┘
+
+
+              ┌─────────────────────────────────┐
+              │        <<interface>>             │
+              │          TimedQuestion           │
+              │─────────────────────────────────│
+              │ + getTimeLimit(): int            │
+              │ + answeredInTime(long): boolean  │
+              └───────────────┬─────────────────┘
+                              │ implements
+              ┌───────────────▼──────────────────────┐
+              │      TimedMultipleChoiceQuestion      │
+              └──────────────────────────────────────┘
+
+              ┌─────────────────────────────────┐
+              │        <<interface>>             │
+              │          HintProvider            │
+              │─────────────────────────────────│
+              │ + getHint(): String              │
+              └───────────────┬─────────────────┘
+                              │ implements
+              ┌───────────────▼──────────────────┐
+              │        FillInBlankQuestion        │
+              └───────────────────────────────────┘
+
+              ┌──────────────────────────────────────────┐
+              │           Question (abstract)            │
+              │──────────────────────────────────────────│
+              │ # text, difficulty, category             │
+              │──────────────────────────────────────────│
+              │ + isCorrect(String): boolean             │
+              │ + getOptions(): List<String>             │
+              │ + getCorrectAnswer(): String             │
+              └──────┬───────────────────────────────────┘
+                     │
+       ┌─────────────┼───────────────────────────┐
+       ▼             ▼                           ▼                       ▼
+MultipleChoice  TrueFalse               FillInBlank             TimedMultipleChoice
+Question        Question                Question                Question
+                                        + HintProvider          + TimedQuestion
 ```
 
-## Justificativas de Design
+## Justificativas de Design (Entrega 2)
 
-### 1. Herança vs Composição
+### 1. Interface `SpecialAbility`
+Introduzida para separar o comportamento de habilidade especial da hierarquia de `Hero`.
+Cada habilidade (`ShieldAbility`, `DoubleDamageAbility`, `HealAbility`, `RemoveWrongOptionAbility`)
+é uma classe independente que implementa a interface, permitindo que `Battle` ative qualquer
+habilidade polimorficamente via `SpecialAbility.activate()` — sem saber o tipo concreto.
+`Hero` passa a ter `getSpecialAbility(): SpecialAbility` como método abstrato, fazendo com que
+cada subclasse injete sua habilidade específica.
 
-**Decisão**: Utilizamos herança para `Hero` e suas subclasses (Warrior, Mage, Rogue), e composição para `Battle` que contém `Hero` e `QuestionBank`.
+### 2. Interfaces `TimedQuestion` e `HintProvider`
+Representam capacidades opcionais que certas perguntas possuem. `Battle` verifica com `instanceof`
+se a pergunta do turno implementa essas interfaces e, em caso positivo, ativa o comportamento
+correspondente (cronômetro ou oferta de dica). Isso evita adicionar esses métodos na classe base
+`Question`, mantendo a coesão.
 
-**Justificativa**:
-- A herança é apropriada porque os personagens compartilham comportamento comum (HP, nome, habilidades) mas diferem em implementation (valores de HP, habilidades especiais).
-- A composição é mais adequada para `Battle` porque a classe de batalha não precisa herdar de `Hero` ou `Question`, mas sim utilizar esses objetos para implementar a lógica do jogo.
+### 3. Polimorfismo em `Battle.getPlayerAnswer()`
+O método recebe `Question` (tipo base) e usa `instanceof` apenas para selecionar a forma de
+apresentação adequada ao tipo (múltipla escolha, V/F, lacuna, temporizada). O resultado da
+resposta e a correção são tratados uniformemente via `question.isCorrect(answer)`, respeitando o
+contrato da classe abstrata.
 
-### 2. Classe Abstrata vs Interface
+### 4. Sistema de dificuldade progressiva
+A dificuldade é calculada em `getCurrentDifficulty()` com base no número da rodada, sem precisar
+de estado externo. Os arrays `CORRECT_DAMAGE[]` e `WRONG_DAMAGE[]` indexados pela dificuldade
+evitam cadeias de `if/else`, tornando o código extensível.
 
-**Decisão**: Utilizamos classes abstratas (`Hero` e `Question`) ao invés de interfaces.
-
-**Justificativa**:
-- `Hero` implementa comportamentos concretos como `takeDamage()`, `heal()`, `isAlive()` que são compartilhados por todas as subclasses.
-- `Question` também possui implementação comum (`getText()`, `getDifficulty()`, `getCategory()`).
-- Classes abstratas permitem um código mais limpo evitando duplicação.
-
-### 3. Acoplamento e Coesão
-
-**Decisão**: `Battle` gerencia o fluxo do jogo enquanto `QuestionBank` é responsável apenas pelo gerenciamento de perguntas.
-
-**Justificativa**:
-- Alta coesão: Cada classe tem responsabilidade única (`Hero` = personagem, `Question` = pergunta, `Battle` = lógica de combate).
-- Baixo acoplamento: `Battle` depende de `Hero` e `Question` através de abstrações, permitindo mudança de implementação sem impactar outras classes.
-
-### 4. Padrão de Projeto Utilizado
-
-**Strategy Pattern** implícito: As subclasses de `Question` (MultipleChoiceQuestion, TrueFalseQuestion) implementam a mesma interface com algoritmos diferentes para verificar respostas.
-
-### 5. Extensibilidade
-
-O design permite facilmente:
-- Adicionar novos tipos de perguntas (basta estender `Question`)
-- Adicionar novos personagens (basta estender `Hero`)
-- Modificar regras de batalha sem alterar personagens ou perguntas
+### 5. Paladino como 4º personagem
+Criado para justificar a existência de `RemoveWrongOptionAbility`, que somente faz sentido em
+perguntas de múltipla escolha — o Paladino é tematicamente um "sábio" que elimina alternativas,
+tornando o design coerente.
